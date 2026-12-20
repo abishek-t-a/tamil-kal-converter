@@ -8,7 +8,7 @@ console.log('cmap codes with no mapping:', un.map(c => '0x' + c.toString(16)).jo
 // 2. table round trips
 for (const [l, u] of K._T) {
   if (K.legacyToUnicode(l) !== u) bad('L2U ' + l);
-  if (K.unicodeToLegacy(u).text !== l) bad('U2L ' + u + ' -> ' + K.unicodeToLegacy(u).text);
+  if (l !== ']' && K.unicodeToLegacy(u).text !== l) bad('U2L ' + u + ' -> ' + K.unicodeToLegacy(u).text);
 }
 // 3. syllable matrix round trip
 const cons = 'கஙசஞடணதநபமயரலவழளறனஜஷஸஹ'.split('').concat(['க்ஷ']);
@@ -32,5 +32,8 @@ assert.strictEqual(K.unicodeToLegacy('கொ').text, 'bfh');
 assert.strictEqual(K.unicodeToLegacy('கோ').text, 'nfh');
 assert.strictEqual(K.unicodeToLegacy('கை').text, 'if');
 assert.strictEqual(K.legacyToUnicode('bfh'), 'கொ');
+assert.strictEqual(K.unicodeToLegacy('ஔ').text, 'xs');
+assert.strictEqual(K.legacyToUnicode('xs'), 'ஔ');
+assert.strictEqual(K.legacyToUnicode('xË'), 'ஒளி');
 console.log(fail ? fail + ' FAILURES' : 'ALL TESTS PASSED');
 process.exit(fail ? 1 : 0);

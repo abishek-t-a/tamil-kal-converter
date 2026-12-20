@@ -45,6 +45,7 @@
   T.forEach(([l,u]) => { if (!R.has(u)) R.set(u, l); });
   R.set('\u2018', chr(0x22)); R.set('\u2019', chr(0x60)); R.set("'", chr(0x60)); R.set('"', chr(0x22));
   R.set('\u201C', chr(0x22)+chr(0x22)); R.set('\u201D', chr(0x60)+chr(0x60));
+  R.set('ஔ', chr(0x78) + chr(0x73));   // ஔ = ஒ + ள in KAL (the ] glyph is not used)
   '௦௧௨௩௪௫௬௭௮௯'.split('').forEach((d,i) => R.set(d, String(i)));
 
   const E = '\u0BC6', EE = '\u0BC7', AI = '\u0BC8', AA = '\u0BBE', AU_MARK = '\u0BD7', LLA = 'ள';
@@ -67,6 +68,7 @@
           out += nx + sign; i += used; continue;
         }
       }
+      if (m === 'ஒ' && F.get(a[i+1]) === LLA) { out += 'ஔ'; i++; continue; }   // ஒ + ள = ஔ
       out += m;
     }
     return out;

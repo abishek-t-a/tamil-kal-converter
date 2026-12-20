@@ -1,114 +1,209 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tamil Unicode ⇄ KAL Converter</title>
+<title>Tamil Unicode ⇄ KAL Font Converter</title>
+<meta name="description" content="Free converter between Unicode Tamil and the legacy KAL fonts (KAL-001, KAL-002). Instant, private, runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457d6'/%3E%3Ctext x='32' y='47' font-size='40' text-anchor='middle' fill='white'%3E%E0%AE%85%3C/text%3E%3C/svg%3E">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2433; --muted:#667085; --line:#d9dde5; --accent:#2457d6; }
-  * { box-sizing: border-box; }
+  :root { --bg:#f4f6fb; --card:#fff; --ink:#162033; --muted:#5d6b82; --line:#dbe1ec; --accent:#2457d6; --accent-ink:#fff;
+          --warn-bg:#fff7e6; --warn:#8a5300; --shadow:0 1px 2px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.06); --fs:20px; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1420; --card:#171e2e; --ink:#e8ecf5; --muted:#9aa7bd; --line:#2a3550; --accent:#6c93ff; --accent-ink:#0b1020;
+            --warn-bg:#2a2112; --warn:#f0c36a; --shadow:none; }
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
-  h1 { font-size:1.4rem; margin:0 0 4px; }
-  .sub { color:var(--muted); margin:0 0 20px; font-size:.95rem; }
-  .bar { display:flex; flex-wrap:wrap; gap:12px; align-items:center; background:var(--card); border:1px solid var(--line);
-         border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:.9rem; }
-  .bar .status { color:var(--muted); }
-  .bar .status.ok { color:#15803d; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-  @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
-  .pane { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; display:flex; flex-direction:column; }
-  .pane h2 { font-size:1rem; margin:0 0 2px; }
-  .pane small { color:var(--muted); margin-bottom:8px; }
-  textarea { width:100%; min-height:300px; resize:vertical; border:1px solid var(--line); border-radius:8px; padding:10px;
-             font-size:20px; line-height:1.6; background:#fff; color:var(--ink); }
-  textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
-  #unicode { font-family:"Latha","Nirmala UI","Noto Sans Tamil","Noto Serif Tamil",system-ui,sans-serif; }
-  #kal { font-family:"KALFONT", monospace; }
-  .btns { display:flex; gap:8px; margin-top:8px; }
-  button, .file { font:inherit; font-size:.9rem; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; color:var(--ink); }
-  button:hover, .file:hover { border-color:var(--accent); color:var(--accent); }
-  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button.primary:hover { color:#fff; opacity:.9; }
+  main { max-width:1120px; margin:0 auto; padding:clamp(14px,3vw,32px) clamp(12px,3vw,24px) 40px; }
+
+  header { display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+  .logo { flex:none; width:48px; height:48px; border-radius:14px; background:var(--accent); color:var(--accent-ink);
+          display:grid; place-items:center; font-size:26px; font-weight:600; }
+  h1 { font-size:clamp(1.15rem,3.2vw,1.6rem); line-height:1.2; margin:0; }
+  .sub { margin:2px 0 0; color:var(--muted); font-size:.95rem; }
+
+  .bar { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; background:var(--card); border:1px solid var(--line);
+         border-radius:12px; padding:10px 14px; margin-bottom:16px; box-shadow:var(--shadow); font-size:.9rem; }
+  .bar label.t { color:var(--muted); }
+  .bar .grow { flex:1 1 220px; color:var(--muted); min-width:0; }
+  .bar .grow.err { color:var(--warn); }
+  .seg { display:inline-flex; gap:4px; }
+
+  select, button, .file { font:inherit; font-size:.9rem; color:var(--ink); background:var(--card); border:1px solid var(--line);
+                          border-radius:8px; padding:6px 12px; cursor:pointer; }
+  select { max-width:100%; }
+  button:hover, .file:hover, select:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  button.primary:hover { opacity:.92; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .file input { display:none; }
-  #warn { margin-top:8px; font-size:.85rem; color:#b45309; min-height:1.2em; }
-  .notes { margin-top:20px; color:var(--muted); font-size:.88rem; }
-  .notes li { margin:3px 0; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pane { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; box-shadow:var(--shadow);
+          display:flex; flex-direction:column; min-width:0; }
+  .pane h2 { font-size:1.05rem; margin:0; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:.72rem; font-weight:600; padding:2px 8px; border-radius:99px; background:color-mix(in srgb,var(--accent) 14%,transparent); color:var(--accent); }
+  .desc { color:var(--muted); font-size:.88rem; margin:2px 0 10px; }
+  @media (min-width:761px) { .desc { min-height:3em; } }   /* keeps both text boxes level */
+
+  textarea { width:100%; flex:1; min-height:clamp(200px,38vh,420px); resize:vertical; padding:12px; border-radius:10px;
+             border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:var(--fs); line-height:1.6; }
+  textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; }
+  textarea::placeholder { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; font-size:16px; color:var(--muted); opacity:.8; }
+  #unicode { font-family:"Latha","Nirmala UI","Noto Sans Tamil","Noto Serif Tamil",system-ui,sans-serif; }
+  #kal { font-family:monospace; }
+
+  .tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+  .tools .count { margin-left:auto; color:var(--muted); font-size:.82rem; }
+
+  #warn { display:none; margin-top:14px; padding:10px 14px; border-radius:10px; background:var(--warn-bg); color:var(--warn); font-size:.9rem; }
+  #warn.show { display:block; }
+
+  .about { margin-top:22px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 18px; color:var(--muted); font-size:.9rem; }
+  .about h3 { margin:0 0 6px; color:var(--ink); font-size:.95rem; }
+  .about ul { margin:0; padding-left:1.1em; }
+  .about li { margin:4px 0; }
+  footer { text-align:center; color:var(--muted); font-size:.8rem; margin-top:18px; }
+
+  @media (max-width:760px) {
+    .grid { grid-template-columns:1fr; }
+    .bar { padding:10px 12px; }
+    .tools .count { flex-basis:100%; margin:0; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <h1>Tamil Unicode ⇄ KAL font converter</h1>
-  <p class="sub">Type or paste in either box. The other box updates instantly.</p>
+  <header>
+    <div class="logo" aria-hidden="true">அ</div>
+    <div>
+      <h1>Tamil Unicode ⇄ KAL Font Converter</h1>
+      <p class="sub">Type or paste in either box and the other updates instantly.</p>
+    </div>
+  </header>
 
   <div class="bar">
-    <label class="file">Load KAL font (.ttf)<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
-    <span class="status" id="fontStatus">No KAL font loaded: the KAL box shows plain letters until you load one (only needed for preview).</span>
+    <label class="t" for="fontSel">KAL preview font</label>
+    <select id="fontSel" aria-label="KAL preview font"></select>
+    <label class="file">Use font file…<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
+    <span class="seg" role="group" aria-label="Text size">
+      <button type="button" id="smaller" title="Smaller text" aria-label="Smaller text">A−</button>
+      <button type="button" id="bigger" title="Larger text" aria-label="Larger text">A+</button>
+    </span>
+    <button type="button" id="sample">Try a sample</button>
+    <span class="grow" id="fontNote"></span>
   </div>
 
   <div class="grid">
     <section class="pane">
-      <h2>Unicode Tamil</h2>
-      <small>Normal modern Tamil (what you type with Tamil99 / Google Input Tools)</small>
-      <textarea id="unicode" spellcheck="false" placeholder="தமிழ் உரையை இங்கே இடுக…"></textarea>
-      <div class="btns"><button class="primary" data-copy="unicode">Copy</button><button data-clear>Clear both</button></div>
-      <div id="warn"></div>
+      <h2>Unicode Tamil <span class="tag">modern</span></h2>
+      <p class="desc">Normal Tamil text, as typed with Tamil99 or Google Input Tools.</p>
+      <textarea id="unicode" lang="ta" spellcheck="false" placeholder="Type or paste Unicode Tamil here…"></textarea>
+      <div class="tools">
+        <button type="button" class="primary" data-copy="unicode">Copy</button>
+        <button type="button" data-clear="unicode">Clear</button>
+        <span class="count" id="cu"></span>
+      </div>
     </section>
+
     <section class="pane">
-      <h2>KAL legacy text</h2>
-      <small>Paste text copied from a document written in KAL, or copy this and set the font to KAL</small>
+      <h2>KAL text <span class="tag">legacy</span></h2>
+      <p class="desc">Paste text copied from a KAL document, or copy this into Word and set the font to KAL.</p>
       <textarea id="kal" spellcheck="false" placeholder="Paste KAL text here…"></textarea>
-      <div class="btns"><button class="primary" data-copy="kal">Copy</button></div>
+      <div class="tools">
+        <button type="button" class="primary" data-copy="kal">Copy</button>
+        <button type="button" data-clear="kal">Clear</button>
+        <span class="count" id="ck"></span>
+      </div>
     </section>
   </div>
 
-  <ul class="notes">
-    <li>Works for KAL-001, KAL-002 and the other KAL variants that share this layout. Load any one of them above to preview.</li>
-    <li>Only convert text that is actually in the KAL font. Normal English words typed in another font will be mangled in the KAL → Unicode direction.</li>
-    <li>Everything runs in your browser. Nothing is uploaded. The font is kept only in this browser's local storage.</li>
-  </ul>
+  <div id="warn" role="status"></div>
+
+  <section class="about">
+    <h3>Good to know</h3>
+    <ul>
+      <li>Made for the <b>KAL fonts</b> (KAL-001, KAL-002 and variants with the same layout). Other legacy fonts such as Bamini, TSCII or Shree-Tam use different layouts and will <b>not</b> convert correctly.</li>
+      <li>Only convert text that is really in KAL. Normal English words typed in another font get mangled when converting KAL → Unicode.</li>
+      <li>KAL has no glyph for a few rare letters (such as ஙி, ஞு, ஜு). They are flagged above and kept as plain Unicode.</li>
+      <li>Everything runs in your browser. Nothing you type is uploaded.</li>
+    </ul>
+  </section>
+  <footer>Tamil Unicode ⇄ KAL Converter</footer>
 </main>
 
 <script src="converter.js"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
-  const uni = $('unicode'), kal = $('kal'), warn = $('warn'), status = $('fontStatus');
+  const uni = $('unicode'), kal = $('kal'), warn = $('warn'), sel = $('fontSel'), note = $('fontNote');
+  const count = s => Array.from(s).length;
 
-  uni.addEventListener('input', () => {
-    const r = KalConverter.unicodeToLegacy(uni.value);
-    kal.value = r.text;
-    warn.textContent = r.missing.length
-      ? 'No KAL glyph exists for: ' + r.missing.join('  ') + '. The vowel sign was kept as normal Unicode in the KAL text.' : '';
-  });
-  kal.addEventListener('input', () => { uni.value = KalConverter.legacyToUnicode(kal.value); warn.textContent = ''; });
+  function refresh(fromUnicode) {
+    let missing = [];
+    if (fromUnicode) { const r = KalConverter.unicodeToLegacy(uni.value); kal.value = r.text; missing = r.missing; }
+    else uni.value = KalConverter.legacyToUnicode(kal.value);
+    $('cu').textContent = count(uni.value) + ' characters';
+    $('ck').textContent = count(kal.value) + ' characters';
+    warn.className = missing.length ? 'show' : '';
+    warn.textContent = missing.length
+      ? 'KAL has no glyph for: ' + missing.join('   ') + '. The vowel sign was kept as plain Unicode in the KAL text.' : '';
+  }
+  uni.addEventListener('input', () => refresh(true));
+  kal.addEventListener('input', () => refresh(false));
 
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
     const t = $(b.dataset.copy); t.select();
     try { await navigator.clipboard.writeText(t.value); } catch (e) { document.execCommand('copy'); }
-    const old = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = old, 1200);
+    const old = b.textContent; b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = old, 1300);
   }));
-  document.querySelector('[data-clear]').addEventListener('click', () => { uni.value = kal.value = ''; warn.textContent = ''; });
+  document.querySelectorAll('[data-clear]').forEach(b => b.addEventListener('click', () => {
+    uni.value = kal.value = ''; refresh(true); $(b.dataset.clear).focus();
+  }));
+  $('sample').addEventListener('click', () => {
+    uni.value = 'தமிழ் மொழி இனிமையான மொழி.\nகொடுக்கிறேன், வைகை, ஔவையார், ஸ்ரீ, க்ஷேத்திரம்.\n2026 நன்றி!';
+    refresh(true);
+  });
 
-  // ---- optional KAL font for preview ----
-  const KEY = 'kalFontB64';
-  function b64(buf) { let s = '', u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); }
-  function unb64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }
-  async function useFont(buf, label) {
-    const f = new FontFace('KALFONT', buf); await f.load(); document.fonts.add(f);
-    status.textContent = 'KAL font loaded: ' + label; status.className = 'status ok';
+  // text size
+  let fs = +(localStorage.getItem('kalFs') || 20);
+  const setFs = n => { fs = Math.max(14, Math.min(40, n)); document.documentElement.style.setProperty('--fs', fs + 'px');
+                       try { localStorage.setItem('kalFs', fs); } catch (e) {} };
+  setFs(fs);
+  $('smaller').addEventListener('click', () => setFs(fs - 2));
+  $('bigger').addEventListener('click', () => setFs(fs + 2));
+
+  // KAL preview fonts (bundled in /fonts, or chosen from the computer)
+  const BUNDLED = [['KAL-001', 'fonts/KAL-001.ttf'], ['KAL-002', 'fonts/KAL-002.ttf']];
+  const applyFont = () => { kal.style.fontFamily = sel.value ? '"' + sel.value + '", monospace' : 'monospace';
+                            try { localStorage.setItem('kalFontName', sel.value); } catch (e) {} };
+  async function addFont(label, source) {
+    const family = 'kalpreview-' + label.replace(/[^\w]/g, '_') + '-' + sel.options.length;
+    const f = new FontFace(family, source); await f.load(); document.fonts.add(f);
+    sel.add(new Option(label, family)); return family;
   }
+  sel.addEventListener('change', applyFont);
   $('fontFile').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
-    const buf = await file.arrayBuffer();
-    try { await useFont(buf, file.name); } catch (err) { status.textContent = 'Could not read that font file.'; status.className = 'status'; return; }
-    try { localStorage.setItem(KEY, b64(buf)); localStorage.setItem(KEY + 'N', file.name); } catch (err) {}
+    try { sel.value = await addFont(file.name, await file.arrayBuffer()); applyFont(); note.textContent = ''; note.className = 'grow'; }
+    catch (err) { note.textContent = 'Could not read that font file.'; note.className = 'grow err'; }
   });
   (async () => {
-    try { const s = localStorage.getItem(KEY); if (s) return await useFont(unb64(s), localStorage.getItem(KEY + 'N') || 'saved font'); } catch (e) {}
-    try { const f = new FontFace('KALFONT', 'url(fonts/KAL.ttf)'); await f.load(); document.fonts.add(f);
-          status.textContent = 'KAL font loaded from site'; status.className = 'status ok'; } catch (e) {}
+    try { localStorage.removeItem('kalFontB64'); localStorage.removeItem('kalFontB64N'); } catch (e) {}
+    for (const [label, url] of BUNDLED) { try { await addFont(label, 'url(' + url + ')'); } catch (e) {} }
+    if (!sel.options.length) {
+      note.textContent = 'No bundled KAL font found. Use "Use font file…" to preview KAL text (conversion works without it).';
+      note.className = 'grow err'; sel.hidden = true; applyFont(); return;
+    }
+    let want = ''; try { want = localStorage.getItem('kalFontName') || ''; } catch (e) {}
+    const hit = [...sel.options].find(o => o.value === want);
+    sel.value = hit ? hit.value : sel.options[sel.options.length - 1].value;   // default: last bundled = KAL-002
+    applyFont();
   })();
+
+  refresh(true);
 })();
 </script>
 </body>
